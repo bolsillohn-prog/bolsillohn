@@ -1,6 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:bolsillohn/components/auth/controllers/auth_controller.dart';
 import 'package:bolsillohn/components/auth/views/forgot_password_view.dart';
 import 'package:bolsillohn/components/auth/views/register_view.dart';
@@ -48,17 +49,17 @@ class _LoginViewState extends State<LoginView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Center(child: AppLogo(tamano: 54)),
+              const Center(child: AppLogo(tamano: 96)),
               const SizedBox(height: 18),
               const AuthHeader(titulo: 'Hola de nuevo', subtitulo: 'Entra para ver tus finanzas.'),
-              OutlinedButton.icon(
-                onPressed: _entrarConGoogle,
-                icon: const FaIcon(
-                  FontAwesomeIcons.google,
-                  size: 26,
-                ),
-                label: const Text('Continuar con Google'),
-              ),
+              Obx(() => OutlinedButton.icon(
+                    onPressed: _controller.cargando ? null : _entrarConGoogle,
+                    icon: const FaIcon(
+                      FontAwesomeIcons.google,
+                      size: 26,
+                    ),
+                    label: const Text('Continuar con Google'),
+                  )),
               const SizedBox(height: 14),
               Row(
                 children: [
@@ -128,8 +129,21 @@ class _LoginViewState extends State<LoginView> {
     );
   }
 
-  void _entrarConGoogle() {
-    Get.snackbar('Próximamente', 'El inicio con Google aun no esta disponible.');
+  Future<void> _entrarConGoogle() async {
+    if (_controller.cargando) return;
+    final resultado = await _controller.loginWithGoogle();
+    if (resultado == null) return; // el usuario cerró el selector de cuenta
+
+    if (resultado.success) {
+      Get.offAll(() => const HomeShell());
+      return;
+    }
+
+    final error = resultado.error;
+    if (error?.code == 'google_account_mismatch') {
+      await GoogleSignIn.instance.signOut();
+    }
+    setState(() => _errorGeneral = error?.message ?? 'No se pudo iniciar sesión con Google.');
   }
 
   Future<void> _iniciarSesion() async {
@@ -153,7 +167,7 @@ class _LoginViewState extends State<LoginView> {
     final error = resultado.error!;
     switch (error.code) {
       case 'email_not_verified':
-        Get.to(() => VerifyEmailView(email: _emailController.text.trim()));
+        Get.to(() => VerifyEmailView(email: _emailController.text.trim(), password: _passwordController.text));
         break;
       case 'account_locked':
         final minutos = ((error.retryAfter ?? 900) / 60).ceil();
@@ -161,6 +175,10 @@ class _LoginViewState extends State<LoginView> {
         break;
       case 'invalid_credentials':
         setState(() => _errorGeneral = 'Correo o contraseña incorrectos.');
+        break;
+      case 'google_account_no_password':
+        // Mensaje ya viene en español, destacando "Continuar con Google".
+        setState(() => _errorGeneral = error.message);
         break;
       default:
         setState(() => _errorGeneral = error.message);

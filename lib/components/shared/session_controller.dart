@@ -25,7 +25,10 @@ class SessionController extends GetxController {
     sessionReady.value = true;
   }
 
-  Future<void> setTokens({required String access, required String refresh}) async {
+  Future<void> setTokens({
+    required String access,
+    required String refresh,
+  }) async {
     accessToken.value = access;
     refreshToken.value = refresh;
     await _storage.saveTokens(access: access, refresh: refresh);
@@ -34,10 +37,27 @@ class SessionController extends GetxController {
   void setUser(UserModel u) => user.value = u;
 
   Future<void> clearSession() async {
+    await _eliminarTokenPush();
     accessToken.value = null;
     refreshToken.value = null;
     user.value = null;
     await _storage.clear();
+  }
+
+  // Avisa al backend que este dispositivo deje de recibir push. Usa http
+  // directo (no ApiClient) por la misma razon que refreshAccessToken.
+  Future<void> _eliminarTokenPush() async {
+    final token = accessToken.value;
+    if (token == null) return;
+    try {
+      await http.delete(
+        Uri.https(hostApi, endpointMeDevices),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Accept': 'application/json',
+        },
+      );
+    } catch (_) {}
   }
 
   // Cambia el refresh token actual por uno nuevo. Se usa directamente con
@@ -67,9 +87,7 @@ class SessionController extends GetxController {
           return true;
         }
       }
-    } catch (_) {
-      // Sin conexion: se trata igual que una renovacion fallida.
-    }
+    } catch (_) {}
 
     await clearSession();
     return false;

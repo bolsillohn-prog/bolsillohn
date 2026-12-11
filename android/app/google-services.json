@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "509724375789",
+    "project_id": "bolsillohn-66f34",
+    "storage_bucket": "bolsillohn-66f34.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:509724375789:android:b15efc082de3e761a3aae4",
+        "android_client_info": {
+          "package_name": "com.example.bolsillohn"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "509724375789-kp6op67o2k0ainqj2a0hvqrb4sral2ha.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDfG2NkFIr4KBxAu4SJPFNOgqo7QcAXoVY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "509724375789-kp6op67o2k0ainqj2a0hvqrb4sral2ha.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -8,6 +8,9 @@ String endpointVerifyEmail = '$apiPrefix/auth/verify-email/';
 String endpointResendOtp = '$apiPrefix/auth/resend-otp/';
 String endpointLogin = '$apiPrefix/auth/login/';
 String endpointGoogle = '$apiPrefix/auth/google/';
+// Web Client ID del proyecto de Firebase (no es secreto, viaja con la app).
+String googleServerClientId =
+    '509724375789-kp6op67o2k0ainqj2a0hvqrb4sral2ha.apps.googleusercontent.com';
 String endpointTokenRefresh = '$apiPrefix/auth/token/refresh/';
 String endpointLogout = '$apiPrefix/auth/logout/';
 String endpointLogoutAll = '$apiPrefix/auth/logout-all/';
@@ -72,6 +75,8 @@ String endpointReportsExport = '$apiPrefix/reports/export/';
 String endpointNotifications = '$apiPrefix/notifications/';
 String endpointNotificationsUnreadCount =
     '$apiPrefix/notifications/unread-count/';
+String endpointNotificationDetail(String id) =>
+    '$apiPrefix/notifications/$id/';
 String endpointNotificationRead(String id) =>
     '$apiPrefix/notifications/$id/read/';
 String endpointNotificationsReadAll = '$apiPrefix/notifications/read-all/';

@@ -22,6 +22,13 @@ class NuevaTransaccionController extends GetxController {
   final RxString nota = ''.obs;
   final Rxn<String> rutaRecibo = Rxn<String>();
 
+  // Solo aplica en modo edicion: si el movimiento ya tiene una foto de
+  // recibo guardada en el servidor (independiente de rutaRecibo, que es
+  // para la foto nueva que todavia no se ha subido).
+  final RxBool tieneRecibo = false.obs;
+  final _subiendoRecibo = false.obs;
+  bool get subiendoRecibo => _subiendoRecibo.value;
+
   final _guardando = false.obs;
   bool get guardando => _guardando.value;
 
@@ -35,10 +42,11 @@ class NuevaTransaccionController extends GetxController {
     transaccionId = t.id;
     _copiarCampos(t);
     fecha.value = t.date;
+    tieneRecibo.value = t.hasReceipt;
   }
 
   // "Duplicar": mismos datos pero como movimiento nuevo (sin transaccionId)
-  // y con la fecha de hoy, como pide el mockup.
+  // y con la fecha de hoy.
   void cargarComoDuplicado(TransaccionModel t) {
     transaccionId = null;
     _copiarCampos(t);
@@ -72,7 +80,10 @@ class NuevaTransaccionController extends GetxController {
 
     final ApiResult<dynamic> resultado;
     if (transaccionId != null) {
-      resultado = await _api.patch(endpointTransactionDetail(transaccionId!), body: campos);
+      resultado = await _api.patch(
+        endpointTransactionDetail(transaccionId!),
+        body: campos,
+      );
     } else if (rutaRecibo.value != null) {
       resultado = await _api.postMultipart(
         endpointTransactions,
@@ -81,13 +92,37 @@ class NuevaTransaccionController extends GetxController {
         fields: campos,
       );
     } else {
-      resultado = await _api.post(
-        endpointTransactions,
-        body: campos,
-      );
+      resultado = await _api.post(endpointTransactions, body: campos);
     }
 
     _guardando.value = false;
+    return resultado;
+  }
+
+  // Adjunta o reemplaza la foto de un movimiento que ya existe
+  // (POST /transactions/{id}/receipt/, separado de "guardar" porque es un
+  // endpoint propio en la API).
+  Future<ApiResult<dynamic>> subirRecibo(String rutaArchivo) async {
+    if (transaccionId == null) return ApiResult.fail(ApiError.unknown());
+    _subiendoRecibo.value = true;
+    final resultado = await _api.postMultipart(
+      endpointTransactionReceipt(transaccionId!),
+      filePath: rutaArchivo,
+      fileField: 'receipt',
+    );
+    if (resultado.success) tieneRecibo.value = true;
+    _subiendoRecibo.value = false;
+    return resultado;
+  }
+
+  Future<ApiResult<dynamic>> quitarRecibo() async {
+    if (transaccionId == null) return ApiResult.fail(ApiError.unknown());
+    _subiendoRecibo.value = true;
+    final resultado = await _api.delete(
+      endpointTransactionReceipt(transaccionId!),
+    );
+    if (resultado.success) tieneRecibo.value = false;
+    _subiendoRecibo.value = false;
     return resultado;
   }
 }

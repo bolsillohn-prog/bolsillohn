@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:bolsillohn/components/catalogo/controllers/catalogo_controller.dart';
 import 'package:bolsillohn/components/movimientos/controllers/transacciones_controller.dart';
 import 'package:bolsillohn/components/movimientos/models/transaccion_model.dart';
 import 'package:bolsillohn/components/movimientos/views/filtros_sheet.dart';
@@ -152,7 +151,6 @@ class _MovimientosViewState extends State<MovimientosView> {
                       ...grupo.items.map(
                         (t) => FilaTransaccion(
                           transaccion: t,
-                          categoria: Get.find<CatalogoController>().categoriaPorId(t.categoryId),
                           onTap: () => Get.to(() => DetalleTransaccionView(transaccion: t)),
                         ),
                       ),

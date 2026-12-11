@@ -4,17 +4,23 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:bolsillohn/components/auth/controllers/auth_controller.dart';
 import 'package:bolsillohn/components/auth/views/email_verified_view.dart';
+import 'package:bolsillohn/components/auth/views/login_view.dart';
 import 'package:bolsillohn/components/shared/widgets/otp_input.dart';
 import 'package:bolsillohn/components/utils/colores.dart';
 import 'package:bolsillohn/components/utils/formatters.dart';
 import 'package:bolsillohn/components/utils/tema.dart';
 
 // Verificar correo (OTP) + Codigo incorrecto: son la misma pantalla, solo
-// cambia el estado de error (seccion "Verificar correo (OTP)" del diseno).
+// cambia el estado de error.
 class VerifyEmailView extends StatefulWidget {
-  const VerifyEmailView({super.key, required this.email});
+  const VerifyEmailView({
+    super.key,
+    required this.email,
+    required this.password,
+  });
 
   final String email;
+  final String password;
 
   @override
   State<VerifyEmailView> createState() => _VerifyEmailViewState();
@@ -73,11 +79,18 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
             children: [
               CircleAvatar(
                 radius: 32,
-                backgroundColor: (_error != null ? AppColors.danger : Theme.of(context).colorScheme.primary)
-                    .withValues(alpha: .12),
+                backgroundColor:
+                    (_error != null
+                            ? AppColors.danger
+                            : Theme.of(context).colorScheme.primary)
+                        .withValues(alpha: .12),
                 child: Icon(
-                  _error != null ? Icons.close_rounded : Icons.mail_outline_rounded,
-                  color: _error != null ? AppColors.danger : Theme.of(context).colorScheme.primary,
+                  _error != null
+                      ? Icons.close_rounded
+                      : Icons.mail_outline_rounded,
+                  color: _error != null
+                      ? AppColors.danger
+                      : Theme.of(context).colorScheme.primary,
                   size: 28,
                 ),
               ),
@@ -102,7 +115,15 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
               ),
               const SizedBox(height: 16),
               if (_error != null)
-                Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.danger, fontSize: 13, fontWeight: FontWeight.w600))
+                Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: AppColors.danger,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                )
               else
                 Text(
                   _segundosRestantes > 0
@@ -114,8 +135,24 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
               const SizedBox(height: 6),
               TextButton(
                 onPressed: _segundosReenvio == 0 ? _reenviar : null,
-                child: Text(_segundosReenvio == 0 ? 'Reenviar código' : 'Reenviar en ${_formatoMmSs(_segundosReenvio)}'),
+                child: Text(
+                  _segundosReenvio == 0
+                      ? 'Reenviar código'
+                      : 'Reenviar en ${_formatoMmSs(_segundosReenvio)}',
+                ),
               ),
+              Text(
+                '¿No llegó? Si ya tenías cuenta, te enviamos un correo explicando cómo entrar.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 11.5, color: muted),
+              ),
+              if (_error != null) ...[
+                const SizedBox(height: 4),
+                TextButton(
+                  onPressed: () => Get.offAll(() => const LoginView()),
+                  child: const Text('Iniciar sesión'),
+                ),
+              ],
               if (_verificando) const CircularProgressIndicator(),
             ],
           ),
@@ -130,7 +167,11 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
       _error = null;
     });
 
-    final resultado = await _controller.verifyEmail(email: widget.email, code: codigo);
+    final resultado = await _controller.verifyEmail(
+      email: widget.email,
+      code: codigo,
+      password: widget.password,
+    );
 
     if (resultado.success) {
       Get.off(() => const EmailVerifiedView());
@@ -175,7 +216,10 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
       });
       _otpKey.currentState?.limpiar();
     } else {
-      Get.snackbar('No se pudo reenviar', resultado.error?.message ?? 'Inténtalo de nuevo.');
+      Get.snackbar(
+        'No se pudo reenviar',
+        resultado.error?.message ?? 'Inténtalo de nuevo.',
+      );
     }
   }
 }

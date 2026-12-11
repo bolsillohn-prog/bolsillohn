@@ -10,31 +10,41 @@ class BarraProgreso extends StatelessWidget {
     required this.porcentaje,
     this.estado = 'ok',
     this.alto = 7,
+    this.sobreOscuro = false,
   });
 
   final double porcentaje;
   final String estado;
   final double alto;
 
+  // Para cuando la barra va sobre la tarjeta con degradado (TarjetaDestacada):
+  // ahi el fondo y el relleno normales casi no se ven, asi que se usan
+  // tonos claros en vez de los colores de estado.
+  final bool sobreOscuro;
+
   @override
   Widget build(BuildContext context) {
     Color color;
-    switch (estado) {
-      case 'warning':
-        color = AppColors.warn;
-        break;
-      case 'exceeded':
-        color = AppColors.danger;
-        break;
-      default:
-        color = Theme.of(context).colorScheme.primary;
+    if (sobreOscuro) {
+      color = estado == 'exceeded' ? const Color(0xFFFF8C8F) : AppColors.highlight;
+    } else {
+      switch (estado) {
+        case 'warning':
+          color = AppColors.warn;
+          break;
+        case 'exceeded':
+          color = AppColors.danger;
+          break;
+        default:
+          color = Theme.of(context).colorScheme.primary;
+      }
     }
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(99),
       child: Container(
         height: alto,
-        color: context.surfaceColors.soft,
+        color: sobreOscuro ? Colors.white.withValues(alpha: .22) : context.surfaceColors.soft,
         child: FractionallySizedBox(
           alignment: Alignment.centerLeft,
           widthFactor: (porcentaje.clamp(0, 100)) / 100,

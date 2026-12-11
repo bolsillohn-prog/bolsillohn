@@ -5,9 +5,10 @@ import 'package:bolsillohn/components/dashboard/views/dashboard_view.dart';
 import 'package:bolsillohn/components/home/controllers/nav_controller.dart';
 import 'package:bolsillohn/components/home/views/barra_navegacion.dart';
 import 'package:bolsillohn/components/home/views/mas_view.dart';
-import 'package:bolsillohn/components/home/views/reportes_placeholder_view.dart';
 import 'package:bolsillohn/components/movimientos/views/movimientos_view.dart';
 import 'package:bolsillohn/components/movimientos/views/nueva_transaccion_view.dart';
+import 'package:bolsillohn/components/reportes/views/reportes_view.dart';
+import 'package:bolsillohn/components/shared/notifications_service.dart';
 
 // Contenedor principal despues de iniciar sesion
 class HomeShell extends StatefulWidget {
@@ -25,12 +26,13 @@ class _HomeShellState extends State<HomeShell> {
     super.initState();
     final catalogo = Get.put(CatalogoController(), permanent: true);
     catalogo.cargarTodo();
+    NotificationsService().inicializar();
   }
 
   static const _vistas = [
     DashboardView(),
     MovimientosView(),
-    ReportesPlaceholderView(),
+    ReportesView(),
     MasView(),
   ];
 

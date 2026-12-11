@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:bolsillohn/components/catalogo/controllers/catalogo_controller.dart';
 import 'package:bolsillohn/components/cuentas/controllers/cuentas_controller.dart';
 import 'package:bolsillohn/components/cuentas/models/cuenta_model.dart';
 import 'package:bolsillohn/components/movimientos/controllers/transacciones_controller.dart';
@@ -13,6 +12,7 @@ import 'package:bolsillohn/components/shared/widgets/section_title.dart';
 import 'package:bolsillohn/components/shared/widgets/tarjeta_destacada.dart';
 import 'package:bolsillohn/components/shared/widgets/tarjeta_lista.dart';
 import 'package:bolsillohn/components/utils/formatters.dart';
+import 'package:bolsillohn/components/utils/miles_input_formatter.dart';
 
 class DetalleCuentaView extends StatefulWidget {
   const DetalleCuentaView({super.key, required this.cuenta});
@@ -52,8 +52,18 @@ class _DetalleCuentaViewState extends State<DetalleCuentaView> {
         title: Text(cuenta.name),
         actions: [
           IconButton(
-            onPressed: () => _ajustarSaldo(context),
+            onPressed: () => _editarCuenta(context),
             icon: const Icon(Icons.edit_outlined),
+          ),
+          PopupMenuButton<String>(
+            onSelected: (valor) {
+              if (valor == 'archivar') _confirmarArchivar();
+              if (valor == 'eliminar') _confirmarEliminar();
+            },
+            itemBuilder: (context) => const [
+              PopupMenuItem(value: 'archivar', child: Text('Archivar cuenta')),
+              PopupMenuItem(value: 'eliminar', child: Text('Eliminar cuenta')),
+            ],
           ),
         ],
       ),
@@ -80,10 +90,10 @@ class _DetalleCuentaViewState extends State<DetalleCuentaView> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: AppButton(
-                    texto: 'Ajustar saldo',
+                    texto: 'Editar cuenta',
                     kind: AppButtonKind.contorno,
                     icono: Icons.edit_outlined,
-                    onPressed: () => _ajustarSaldo(context),
+                    onPressed: () => _editarCuenta(context),
                   ),
                 ),
               ],
@@ -106,7 +116,6 @@ class _DetalleCuentaViewState extends State<DetalleCuentaView> {
                 hijos: transacciones.items
                     .map((t) => FilaTransaccion(
                           transaccion: t,
-                          categoria: Get.find<CatalogoController>().categoriaPorId(t.categoryId),
                           onTap: () => Get.to(() => DetalleTransaccionView(transaccion: t)),
                         ))
                     .toList(),
@@ -118,36 +127,125 @@ class _DetalleCuentaViewState extends State<DetalleCuentaView> {
     );
   }
 
-  Future<void> _ajustarSaldo(BuildContext context) async {
-    final controller = TextEditingController(text: cuenta.initialBalance.toStringAsFixed(2));
-    final nuevoSaldo = await showDialog<double>(
+  Future<void> _editarCuenta(BuildContext context) async {
+    final nombreController = TextEditingController(text: cuenta.name);
+    final saldoController = TextEditingController(text: Formatters.montoEditable(cuenta.initialBalance));
+    var incluirEnTotal = cuenta.includeInTotal;
+
+    final guardar = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Ajustar saldo inicial'),
-        content: TextField(
-          controller: controller,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          decoration: const InputDecoration(prefixText: 'L '),
-        ),
-        actions: [
-          TextButton(onPressed: () => Get.back(), child: const Text('Cancelar')),
-          TextButton(
-            onPressed: () => Get.back(result: double.tryParse(controller.text)),
-            child: const Text('Guardar'),
+      builder: (context) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text('Editar cuenta'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nombreController,
+                decoration: const InputDecoration(labelText: 'Nombre'),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: saldoController,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [MilesInputFormatter()],
+                decoration: const InputDecoration(labelText: 'Saldo inicial', prefixText: 'L '),
+              ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: incluirEnTotal,
+                onChanged: (v) => setState(() => incluirEnTotal = v),
+                title: const Text('Incluir en el saldo total', style: TextStyle(fontSize: 13.5)),
+              ),
+            ],
           ),
-        ],
+          actions: [
+            TextButton(onPressed: () => Get.back(result: false), child: const Text('Cancelar')),
+            TextButton(onPressed: () => Get.back(result: true), child: const Text('Guardar')),
+          ],
+        ),
       ),
     );
-    if (nuevoSaldo == null) return;
+    if (guardar != true) return;
+
+    final nombre = nombreController.text.trim();
+    final saldo = double.tryParse(saldoController.text.replaceAll(',', ''));
+    if (nombre.isEmpty || saldo == null) {
+      Get.snackbar('Datos inválidos', 'Revisa el nombre y el saldo.');
+      return;
+    }
 
     final cuentasController = Get.isRegistered<CuentasController>()
         ? Get.find<CuentasController>()
         : Get.put(CuentasController());
-    final resultado = await cuentasController.ajustarSaldoInicial(cuenta.id, nuevoSaldo);
+    final resultado = await cuentasController.editarCuenta(
+      cuenta.id,
+      nombre: nombre,
+      saldoInicial: saldo,
+      incluirEnTotal: incluirEnTotal,
+    );
     if (resultado.success) {
-      Get.snackbar('Listo', 'Saldo actualizado.');
+      Get.snackbar('Listo', 'Cuenta actualizada.');
     } else {
       Get.snackbar('No se pudo actualizar', resultado.error?.message ?? 'Inténtalo de nuevo.');
+    }
+  }
+
+  Future<void> _confirmarArchivar() async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('¿Archivar esta cuenta?'),
+        content: const Text(
+          'Se ocultará de la lista principal, del saldo total y de los selectores. '
+          'No se pierden sus movimientos y puedes reactivarla cuando quieras desde Cuentas.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Get.back(result: false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Get.back(result: true), child: const Text('Archivar')),
+        ],
+      ),
+    );
+    if (confirmar != true) return;
+
+    final cuentasController = Get.isRegistered<CuentasController>()
+        ? Get.find<CuentasController>()
+        : Get.put(CuentasController());
+    final resultado = await cuentasController.archivarCuenta(cuenta.id);
+    if (resultado.success) {
+      Get.back();
+      Get.snackbar('Listo', 'Cuenta archivada.');
+    } else {
+      Get.snackbar('No se pudo archivar', resultado.error?.message ?? 'Inténtalo de nuevo.');
+    }
+  }
+
+  Future<void> _confirmarEliminar() async {
+    final confirmar = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('¿Eliminar esta cuenta?'),
+        content: const Text(
+          'Se eliminará la cuenta junto con sus movimientos. Esta acción no se puede deshacer.\n\n'
+          'Si solo quieres dejar de usarla pero conservar su historial, mejor archívala.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Get.back(result: false), child: const Text('Cancelar')),
+          TextButton(onPressed: () => Get.back(result: true), child: const Text('Eliminar')),
+        ],
+      ),
+    );
+    if (confirmar != true) return;
+
+    final cuentasController = Get.isRegistered<CuentasController>()
+        ? Get.find<CuentasController>()
+        : Get.put(CuentasController());
+    final resultado = await cuentasController.eliminarCuenta(cuenta.id);
+    if (resultado.success) {
+      Get.back();
+      Get.snackbar('Listo', 'Cuenta eliminada.');
+    } else {
+      Get.snackbar('No se pudo eliminar', resultado.error?.message ?? 'Inténtalo de nuevo.');
     }
   }
 }

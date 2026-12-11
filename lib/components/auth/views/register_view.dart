@@ -164,7 +164,7 @@ class _RegisterViewState extends State<RegisterView> {
     );
 
     if (resultado.success) {
-      Get.off(() => VerifyEmailView(email: _emailController.text.trim()));
+      Get.off(() => VerifyEmailView(email: _emailController.text.trim(), password: _passwordController.text));
     } else {
       final error = resultado.error!;
       setState(() {

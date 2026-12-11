@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 // Campo de texto con etiqueta, icono y pista de error, como el "field" de
 class AppTextField extends StatefulWidget {
@@ -17,6 +18,7 @@ class AppTextField extends StatefulWidget {
     this.maxLength,
     this.maxLines = 1,
     this.capitalizacion = TextCapitalization.none,
+    this.inputFormatters,
   });
 
   final TextEditingController controller;
@@ -32,6 +34,7 @@ class AppTextField extends StatefulWidget {
   final int? maxLength;
   final int maxLines;
   final TextCapitalization capitalizacion;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -60,6 +63,7 @@ class _AppTextFieldState extends State<AppTextField> {
           maxLength: widget.maxLength,
           maxLines: widget.maxLines,
           textCapitalization: widget.capitalizacion,
+          inputFormatters: widget.inputFormatters,
           onChanged: widget.onChanged,
           decoration: InputDecoration(
             counterText: '',

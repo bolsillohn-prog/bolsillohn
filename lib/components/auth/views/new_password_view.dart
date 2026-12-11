@@ -23,6 +23,7 @@ class _NewPasswordViewState extends State<NewPasswordView> {
   final _passwordController = TextEditingController();
   final _confirmarController = TextEditingController();
   String? _errorGeneral;
+  String? _errorPassword;
 
   @override
   void dispose() {
@@ -56,6 +57,7 @@ class _NewPasswordViewState extends State<NewPasswordView> {
                 hint: '••••••••••',
                 icono: Icons.lock_outline_rounded,
                 esPassword: true,
+                errorText: _errorPassword,
                 onChanged: (_) => setState(() {}),
               ),
               const SizedBox(height: 6),
@@ -104,6 +106,10 @@ class _NewPasswordViewState extends State<NewPasswordView> {
   }
 
   Future<void> _guardar() async {
+    setState(() {
+      _errorGeneral = null;
+      _errorPassword = null;
+    });
     final error = Validadores.password(_passwordController.text) ??
         Validadores.confirmarPassword(_confirmarController.text, _passwordController.text);
     if (error != null) {
@@ -122,11 +128,19 @@ class _NewPasswordViewState extends State<NewPasswordView> {
       return;
     }
 
-    final codigo = resultado.error!.code;
+    final apiError = resultado.error!;
+    final codigo = apiError.code;
     if (codigo == 'invalid_code' || codigo == 'code_expired') {
       Get.back(result: codigo);
-    } else {
-      setState(() => _errorGeneral = resultado.error!.message);
+      return;
     }
+    final errorCampo = apiError.fieldError('new_password');
+    setState(() {
+      if (errorCampo != null) {
+        _errorPassword = errorCampo;
+      } else {
+        _errorGeneral = apiError.message;
+      }
+    });
   }
 }

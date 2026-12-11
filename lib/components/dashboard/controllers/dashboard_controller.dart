@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
+import 'package:bolsillohn/components/catalogo/controllers/catalogo_controller.dart';
+import 'package:bolsillohn/components/cuentas/models/cuenta_model.dart';
 import 'package:bolsillohn/components/cuentas/models/resumen_cuentas_model.dart';
-import 'package:bolsillohn/components/dashboard/models/presupuesto_model.dart';
+import 'package:bolsillohn/components/presupuestos/models/presupuesto_model.dart';
 import 'package:bolsillohn/components/dashboard/models/resumen_reportes_model.dart';
 import 'package:bolsillohn/components/movimientos/models/transaccion_model.dart';
 import 'package:bolsillohn/components/shared/api_client.dart';
@@ -8,6 +10,7 @@ import 'package:bolsillohn/components/utils/constantes.dart';
 
 class DashboardController extends GetxController {
   final ApiClient _api = ApiClient();
+  final CatalogoController _catalogo = Get.find<CatalogoController>();
 
   final _cargando = false.obs;
   bool get cargando => _cargando.value;
@@ -17,6 +20,14 @@ class DashboardController extends GetxController {
   final Rxn<PresupuestoModel> presupuestoTotal = Rxn<PresupuestoModel>();
   final RxList<TransaccionModel> ultimosMovimientos = <TransaccionModel>[].obs;
   final RxInt notificacionesNoLeidas = 0.obs;
+
+  final Rxn<String> cuentaFiltroId = Rxn<String>();
+
+  List<CuentaModel> get cuentasFiltro => _catalogo.cuentasActivas;
+
+  CuentaModel? get cuentaFiltro => cuentaFiltroId.value == null
+      ? null
+      : cuentasFiltro.where((c) => c.id == cuentaFiltroId.value).firstOrNull;
 
   @override
   void onInit() {
@@ -36,6 +47,11 @@ class DashboardController extends GetxController {
     _cargando.value = false;
   }
 
+  Future<void> filtrarPorCuenta(String? cuentaId) async {
+    cuentaFiltroId.value = cuentaId;
+    await _cargarUltimosMovimientos();
+  }
+
   Future<void> _cargarResumenCuentas() async {
     final r = await _api.get(endpointAccountsSummary);
     if (r.success && r.data is Map<String, dynamic>) {
@@ -53,13 +69,17 @@ class DashboardController extends GetxController {
   Future<void> _cargarPresupuesto() async {
     final r = await _api.get(endpointBudgets);
     if (r.success && r.data is List) {
-      final lista = (r.data as List).whereType<Map<String, dynamic>>().map(PresupuestoModel.fromJson);
+      final lista = (r.data as List).whereType<Map<String, dynamic>>().map(
+        PresupuestoModel.fromJson,
+      );
       presupuestoTotal.value = lista.where((p) => p.esTotal).firstOrNull;
     }
   }
 
   Future<void> _cargarUltimosMovimientos() async {
-    final r = await _api.get(endpointTransactions, query: {'page_size': 5, 'ordering': '-date'});
+    final query = {'page_size': 5, 'ordering': '-date'};
+    if (cuentaFiltroId.value != null) query['account'] = cuentaFiltroId.value!;
+    final r = await _api.get(endpointTransactions, query: query);
     if (r.success && r.data is Map<String, dynamic>) {
       final resultados = (r.data['results'] as List? ?? [])
           .whereType<Map<String, dynamic>>()
@@ -73,8 +93,7 @@ class DashboardController extends GetxController {
     final r = await _api.get(endpointNotificationsUnreadCount);
     if (r.success && r.data is Map<String, dynamic>) {
       final data = r.data as Map<String, dynamic>;
-      notificacionesNoLeidas.value =
-          data['unread_count'] ?? data['count'] ?? 0;
+      notificacionesNoLeidas.value = data['unread'] ?? 0;
     }
   }
 }

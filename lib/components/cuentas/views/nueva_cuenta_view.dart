@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:bolsillohn/components/cuentas/controllers/cuentas_controller.dart';
+import 'package:bolsillohn/components/cuentas/models/cuenta_model.dart';
 import 'package:bolsillohn/components/shared/widgets/app_button.dart';
 import 'package:bolsillohn/components/shared/widgets/app_text_field.dart';
+import 'package:bolsillohn/components/utils/miles_input_formatter.dart';
 
 class NuevaCuentaView extends StatefulWidget {
   const NuevaCuentaView({super.key});
@@ -55,6 +57,7 @@ class _NuevaCuentaViewState extends State<NuevaCuentaView> {
               label: 'Saldo inicial',
               hint: 'L 0.00',
               teclado: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [MilesInputFormatter()],
             ),
             const SizedBox(height: 10),
             SwitchListTile(
@@ -92,7 +95,8 @@ class _NuevaCuentaViewState extends State<NuevaCuentaView> {
     setState(() => _guardando = false);
 
     if (resultado.success) {
-      Get.back();
+      final cuenta = resultado.data is Map<String, dynamic> ? CuentaModel.fromJson(resultado.data) : null;
+      Get.back(result: cuenta);
       Get.snackbar('Listo', 'Cuenta creada.');
     } else {
       Get.snackbar('No se pudo crear', resultado.error?.message ?? 'Inténtalo de nuevo.');

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-// Tarjeta con una lista de filas separadas por una linea fina, igual al
-// ".card.lst" de los mockups (usado para movimientos, cuentas, etc).
+// Tarjeta con una lista de filas separadas por una linea fina (usado para
+// movimientos, cuentas, etc).
 class TarjetaLista extends StatelessWidget {
   const TarjetaLista({super.key, required this.hijos, this.padding});
 

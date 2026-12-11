@@ -39,7 +39,8 @@ class CuentasView extends StatelessWidget {
               return const Center(child: CircularProgressIndicator());
             }
             final activas = controller.cuentas.where((c) => !c.isArchived).toList();
-            if (activas.isEmpty) {
+            final archivadas = controller.cuentas.where((c) => c.isArchived).toList();
+            if (activas.isEmpty && archivadas.isEmpty) {
               return const EstadoVacio(
                 icono: Icons.account_balance_wallet_outlined,
                 titulo: 'Aún no tienes cuentas',
@@ -54,42 +55,77 @@ class CuentasView extends StatelessWidget {
                   valor: Formatters.money(controller.resumen.value?.totalBalance ?? 0),
                   colorValor: (controller.resumen.value?.totalBalance ?? 0) < 0 ? const Color(0xFFFFC2C3) : null,
                 ),
-                const SizedBox(height: 20),
-                TarjetaLista(
-                  hijos: activas
-                      .map((c) => InkWell(
-                            onTap: () => Get.to(() => DetalleCuentaView(cuenta: c)),
-                            child: Padding(
+                if (activas.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  TarjetaLista(
+                    hijos: activas
+                        .map((c) => InkWell(
+                              onTap: () => Get.to(() => DetalleCuentaView(cuenta: c)),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 11),
+                                child: Row(
+                                  children: [
+                                    CategoryBadge(icono: c.icon, colorHex: c.color),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(c.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                                          Text(
+                                            CuentaModel.etiquetaTipo(c.type),
+                                            style: TextStyle(fontSize: 12, color: context.surfaceColors.mutedInk),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Text(
+                                      Formatters.money(c.currentBalance),
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        color: c.currentBalance < 0 ? AppColors.danger : null,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ))
+                        .toList(),
+                  ),
+                ],
+                if (archivadas.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  Text(
+                    'Cuentas archivadas',
+                    style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12.5, color: context.surfaceColors.mutedInk),
+                  ),
+                  const SizedBox(height: 8),
+                  TarjetaLista(
+                    hijos: archivadas
+                        .map((c) => Padding(
                               padding: const EdgeInsets.symmetric(vertical: 11),
                               child: Row(
                                 children: [
                                   CategoryBadge(icono: c.icon, colorHex: c.color),
                                   const SizedBox(width: 12),
                                   Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text(c.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                                        Text(
-                                          CuentaModel.etiquetaTipo(c.type),
-                                          style: TextStyle(fontSize: 12, color: context.surfaceColors.mutedInk),
-                                        ),
-                                      ],
-                                    ),
+                                    child: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                                   ),
-                                  Text(
-                                    Formatters.money(c.currentBalance),
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      color: c.currentBalance < 0 ? AppColors.danger : null,
-                                    ),
+                                  TextButton(
+                                    onPressed: () async {
+                                      final resultado = await controller.desarchivarCuenta(c.id);
+                                      if (!resultado.success) {
+                                        Get.snackbar('No se pudo reactivar', resultado.error?.message ?? 'Inténtalo de nuevo.');
+                                      }
+                                    },
+                                    child: const Text('Reactivar'),
                                   ),
                                 ],
                               ),
-                            ),
-                          ))
-                      .toList(),
-                ),
+                            ))
+                        .toList(),
+                  ),
+                ],
               ],
             );
           }),

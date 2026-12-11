@@ -8,6 +8,10 @@ class AppColors {
   static const Color primaryDarkMode = Color(0xFFCBD5E1);
   static const Color highlight = Color(0xFFA5F3FC);
 
+  // Color del logo (la billetera), usado para resaltar selecciones
+  // (chips de filtro, checkmarks, checkboxes, switches) en ambos temas.
+  static const Color acento = Color(0xFF9F4331);
+
   static const Color ok = Color(0xFF12A971);
   static const Color danger = Color(0xFFE5484D);
   static const Color warn = Color(0xFFE08A00);

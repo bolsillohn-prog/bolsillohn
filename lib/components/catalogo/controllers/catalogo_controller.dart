@@ -22,7 +22,7 @@ class CatalogoController extends GetxController {
   }
 
   Future<void> cargarCuentas() async {
-    final resultado = await _api.get(endpointAccounts);
+    final resultado = await _api.get(endpointAccounts, query: {'include_archived': 'true'});
     if (resultado.success && resultado.data is List) {
       cuentas.assignAll(
         (resultado.data as List)

@@ -9,6 +9,7 @@ class UserModel {
   final bool notificationsEnabled;
   final bool weeklySummaryEnabled;
   final String currency;
+  final bool hasPassword;
 
   UserModel({
     required this.id,
@@ -21,6 +22,7 @@ class UserModel {
     required this.notificationsEnabled,
     required this.weeklySummaryEnabled,
     required this.currency,
+    required this.hasPassword,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
@@ -34,6 +36,7 @@ class UserModel {
         notificationsEnabled: json['notifications_enabled'] != false,
         weeklySummaryEnabled: json['weekly_summary_enabled'] != false,
         currency: json['currency']?.toString() ?? 'HNL',
+        hasPassword: json['has_password'] != false,
       );
 
   bool get loginWithGoogle => authProvider == 'google';

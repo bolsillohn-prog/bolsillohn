@@ -60,11 +60,29 @@ class CuentasController extends GetxController {
     return resultado;
   }
 
-  Future<ApiResult<dynamic>> ajustarSaldoInicial(String id, double nuevoSaldo) async {
-    final resultado = await _api.patch(
-      endpointAccountDetail(id),
-      body: {'initial_balance': nuevoSaldo.toStringAsFixed(2)},
-    );
+  Future<ApiResult<dynamic>> desarchivarCuenta(String id) async {
+    final resultado = await _api.post(endpointAccountUnarchive(id));
+    if (resultado.success) await cargar();
+    return resultado;
+  }
+
+  Future<ApiResult<dynamic>> eliminarCuenta(String id) async {
+    final resultado = await _api.delete(endpointAccountDetail(id));
+    if (resultado.success) await cargar();
+    return resultado;
+  }
+
+  Future<ApiResult<dynamic>> editarCuenta(
+    String id, {
+    required String nombre,
+    required double saldoInicial,
+    required bool incluirEnTotal,
+  }) async {
+    final resultado = await _api.patch(endpointAccountDetail(id), body: {
+      'name': nombre,
+      'initial_balance': saldoInicial.toStringAsFixed(2),
+      'include_in_total': incluirEnTotal,
+    });
     if (resultado.success) await cargar();
     return resultado;
   }

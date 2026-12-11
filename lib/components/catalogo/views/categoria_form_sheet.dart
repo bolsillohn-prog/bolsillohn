@@ -7,16 +7,35 @@ import 'package:bolsillohn/components/shared/widgets/app_text_field.dart';
 import 'package:bolsillohn/components/utils/iconos_categoria.dart';
 
 // Iconos y colores que la persona puede elegir al crear o editar una
-// categoria propia (nombre + icono + color, como pide la propuesta).
+// categoria propia.
 const _iconosElegibles = [
-  'food', 'car', 'home', 'bolt', 'heart', 'game',
-  'book', 'bag', 'gift', 'coffee', 'pet', 'brief',
-  'dollar', 'plane', 'phone', 'tag',
+  'food',
+  'car',
+  'home',
+  'bolt',
+  'heart',
+  'game',
+  'book',
+  'bag',
+  'gift',
+  'coffee',
+  'pet',
+  'brief',
+  'dollar',
+  'plane',
+  'phone',
+  'tag',
 ];
 
 const _coloresElegibles = [
-  '#334155', '#64748B', '#14B8A6', '#FF7A45',
-  '#F5B70A', '#EC4899', '#0E73D9', '#0E8F64',
+  '#334155',
+  '#64748B',
+  '#14B8A6',
+  '#FF7A45',
+  '#F5B70A',
+  '#EC4899',
+  '#0E73D9',
+  '#0E8F64',
 ];
 
 // Abre el formulario para crear una categoria nueva o editar una propia.
@@ -44,7 +63,9 @@ class _CategoriaFormSheet extends StatefulWidget {
 }
 
 class _CategoriaFormSheetState extends State<_CategoriaFormSheet> {
-  late final _nombreController = TextEditingController(text: widget.editar?.name ?? '');
+  late final _nombreController = TextEditingController(
+    text: widget.editar?.name ?? '',
+  );
   late String _icono = widget.editar?.icon ?? _iconosElegibles.first;
   late String _color = widget.editar?.color ?? _coloresElegibles.first;
   bool _guardando = false;
@@ -60,7 +81,12 @@ class _CategoriaFormSheetState extends State<_CategoriaFormSheet> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + MediaQuery.of(context).viewInsets.bottom),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        20,
+        20,
+        20 + MediaQuery.of(context).viewInsets.bottom,
+      ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -71,9 +97,16 @@ class _CategoriaFormSheetState extends State<_CategoriaFormSheet> {
               style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: 14),
-            AppTextField(controller: _nombreController, label: 'Nombre', hint: 'Ej. Suscripciones'),
+            AppTextField(
+              controller: _nombreController,
+              label: 'Nombre',
+              hint: 'Ej. Suscripciones',
+            ),
             const SizedBox(height: 16),
-            const Text('Ícono', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5)),
+            const Text(
+              'Ícono',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 10,
@@ -90,15 +123,24 @@ class _CategoriaFormSheetState extends State<_CategoriaFormSheet> {
                     decoration: BoxDecoration(
                       color: color.withValues(alpha: activo ? .22 : .1),
                       borderRadius: BorderRadius.circular(14),
-                      border: activo ? Border.all(color: color, width: 1.6) : null,
+                      border: activo
+                          ? Border.all(color: color, width: 1.6)
+                          : null,
                     ),
-                    child: Icon(IconosCategoria.icono(clave), color: color, size: 20),
+                    child: Icon(
+                      IconosCategoria.icono(clave),
+                      color: color,
+                      size: 20,
+                    ),
                   ),
                 );
               }).toList(),
             ),
             const SizedBox(height: 16),
-            const Text('Color', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5)),
+            const Text(
+              'Color',
+              style: TextStyle(fontWeight: FontWeight.w600, fontSize: 12.5),
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 10,
@@ -114,8 +156,17 @@ class _CategoriaFormSheetState extends State<_CategoriaFormSheet> {
                     decoration: BoxDecoration(
                       color: color,
                       shape: BoxShape.circle,
-                      border: activo ? Border.all(color: Colors.white, width: 2.5) : null,
-                      boxShadow: activo ? [BoxShadow(color: color.withValues(alpha: .6), blurRadius: 6)] : null,
+                      border: activo
+                          ? Border.all(color: Colors.white, width: 2.5)
+                          : null,
+                      boxShadow: activo
+                          ? [
+                              BoxShadow(
+                                color: color.withValues(alpha: .6),
+                                blurRadius: 6,
+                              ),
+                            ]
+                          : null,
                     ),
                   ),
                 );
@@ -150,15 +201,28 @@ class _CategoriaFormSheetState extends State<_CategoriaFormSheet> {
     setState(() => _guardando = true);
     final controller = Get.find<CatalogoController>();
     final resultado = _esEdicion
-        ? await controller.editarCategoria(widget.editar!.id, name: nombre, icon: _icono, color: _color)
-        : await controller.crearCategoria(name: nombre, kind: widget.kind, icon: _icono, color: _color);
+        ? await controller.editarCategoria(
+            widget.editar!.id,
+            name: nombre,
+            icon: _icono,
+            color: _color,
+          )
+        : await controller.crearCategoria(
+            name: nombre,
+            kind: widget.kind,
+            icon: _icono,
+            color: _color,
+          );
     if (!mounted) return;
     setState(() => _guardando = false);
 
     if (resultado.success) {
       Navigator.pop(context, true);
     } else {
-      Get.snackbar('No se pudo guardar', resultado.error?.message ?? 'Inténtalo de nuevo.');
+      Get.snackbar(
+        'No se pudo guardar',
+        resultado.error?.message ?? 'Inténtalo de nuevo.',
+      );
     }
   }
 
@@ -167,24 +231,37 @@ class _CategoriaFormSheetState extends State<_CategoriaFormSheet> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('¿Eliminar categoría?'),
-        content: const Text('Si ya tiene movimientos, se archivará para conservar el historial.'),
+        content: const Text(
+          'Si ya tiene movimientos, se archivará para conservar el historial.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancelar')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Eliminar')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Eliminar'),
+          ),
         ],
       ),
     );
     if (confirmar != true || !mounted) return;
 
     setState(() => _guardando = true);
-    final resultado = await Get.find<CatalogoController>().eliminarCategoria(widget.editar!.id);
+    final resultado = await Get.find<CatalogoController>().eliminarCategoria(
+      widget.editar!.id,
+    );
     if (!mounted) return;
     setState(() => _guardando = false);
 
     if (resultado.success) {
       Navigator.pop(context, true);
     } else {
-      Get.snackbar('No se pudo eliminar', resultado.error?.message ?? 'Inténtalo de nuevo.');
+      Get.snackbar(
+        'No se pudo eliminar',
+        resultado.error?.message ?? 'Inténtalo de nuevo.',
+      );
     }
   }
 }

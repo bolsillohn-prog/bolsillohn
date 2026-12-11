@@ -62,7 +62,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: card,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
         hintStyle: TextStyle(color: mutedInk),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
@@ -125,10 +128,35 @@ class AppTheme {
       ),
       chipTheme: ChipThemeData(
         backgroundColor: Colors.transparent,
-        selectedColor: primary,
+        selectedColor: AppColors.acento,
+        checkmarkColor: Colors.white,
         side: BorderSide(color: border),
         labelStyle: TextStyle(color: mutedInk, fontWeight: FontWeight.w600),
         shape: const StadiumBorder(),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? AppColors.acento : null,
+        ),
+        checkColor: const WidgetStatePropertyAll(Colors.white),
+      ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? AppColors.acento : null,
+        ),
+        trackColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? AppColors.acento.withValues(alpha: .5)
+              : null,
+        ),
+      ),
+      radioTheme: RadioThemeData(
+        fillColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? AppColors.acento : null,
+        ),
       ),
       extensions: [
         AppSurfaceColors(
@@ -143,7 +171,7 @@ class AppTheme {
 }
 
 // Colores adicionales que Material no expone por defecto en ColorScheme
-// pero que los mockups usan de forma constante (fondos suaves, bordes, etc).
+// pero que se usan de forma constante en la app (fondos suaves, bordes, etc).
 class AppSurfaceColors extends ThemeExtension<AppSurfaceColors> {
   final Color soft;
   final Color border;

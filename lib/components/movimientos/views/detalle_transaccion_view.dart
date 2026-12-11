@@ -46,11 +46,6 @@ class _DetalleTransaccionViewState extends State<DetalleTransaccionView> {
   @override
   Widget build(BuildContext context) {
     final transaccion = _transaccion;
-    final catalogo = Get.find<CatalogoController>();
-    final categoria = catalogo.categoriaPorId(transaccion.categoryId);
-    final cuenta = catalogo.cuentaPorId(transaccion.accountId);
-    final cuentaDestino = catalogo.cuentaPorId(transaccion.toAccountId);
-
     final colorMonto = transaccion.esIngreso ? AppColors.ok : Colors.white;
     final signo = transaccion.esIngreso ? '+' : (transaccion.esGasto ? '−' : '');
 
@@ -73,10 +68,15 @@ class _DetalleTransaccionViewState extends State<DetalleTransaccionView> {
                 children: [
                   transaccion.esTransferencia
                       ? const CategoryBadge(icono: 'swap', colorHex: '#64748B', tamano: 56)
-                      : CategoryBadge(icono: categoria?.icon, colorHex: categoria?.color, nombre: categoria?.name, tamano: 56),
+                      : CategoryBadge(
+                          icono: transaccion.categoryIcon,
+                          colorHex: transaccion.categoryColor,
+                          nombre: transaccion.categoryName,
+                          tamano: 56,
+                        ),
                   const SizedBox(height: 12),
                   Text(
-                    transaccion.esTransferencia ? 'Transferencia' : (categoria?.name ?? 'Sin categoría'),
+                    transaccion.esTransferencia ? 'Transferencia' : (transaccion.categoryName ?? 'Sin categoría'),
                     style: const TextStyle(fontWeight: FontWeight.w700, color: Colors.white),
                   ),
                   const SizedBox(height: 6),
@@ -89,13 +89,13 @@ class _DetalleTransaccionViewState extends State<DetalleTransaccionView> {
             ),
             const SizedBox(height: 20),
             TarjetaLista(hijos: [
-              _fila('Categoría', transaccion.esTransferencia ? '—' : (categoria?.name ?? 'Sin categoría')),
-              _fila(transaccion.esTransferencia ? 'Desde' : 'Cuenta', cuenta?.name ?? '—'),
-              if (transaccion.esTransferencia) _fila('Hacia', cuentaDestino?.name ?? '—'),
+              _fila('Categoría', transaccion.esTransferencia ? '—' : (transaccion.categoryName ?? 'Sin categoría')),
+              _fila(transaccion.esTransferencia ? 'Desde' : 'Cuenta', transaccion.accountName ?? '—'),
+              if (transaccion.esTransferencia) _fila('Hacia', transaccion.toAccountName ?? '—'),
               _fila('Fecha', Formatters.dateMedium(transaccion.date)),
               if (transaccion.note != null && transaccion.note!.isNotEmpty) _fila('Nota', transaccion.note!),
             ]),
-            SeccionRecibo(transaccionId: transaccion.id),
+            if (transaccion.hasReceipt) SeccionRecibo(transaccionId: transaccion.id),
           ],
         ),
       ),

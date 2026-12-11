@@ -6,7 +6,6 @@ import 'package:bolsillohn/components/auth/views/login_view.dart';
 import 'package:bolsillohn/components/auth/views/onboarding_view.dart';
 import 'package:bolsillohn/components/home/views/home_shell.dart';
 import 'package:bolsillohn/components/shared/session_controller.dart';
-import 'package:bolsillohn/components/shared/widgets/app_logo.dart';
 import 'package:bolsillohn/components/utils/colores.dart';
 import 'package:bolsillohn/components/utils/constantes.dart';
 
@@ -48,27 +47,22 @@ class _SplashViewState extends State<SplashView> {
 
   @override
   Widget build(BuildContext context) {
+    final esOscuro = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: BoxDecoration(gradient: AppColors.balanceGradient),
+      backgroundColor: esOscuro ? AppColors.bgDark : Colors.white,
+      body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const AppLogo(tamano: 84, sobreOscuro: true),
-            const SizedBox(height: 18),
-            const Text(
-              'BolsilloHN',
-              style: TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 48),
+              child: Image.asset('assets/images/logobolsillo.png'),
             ),
-            const SizedBox(height: 6),
-            const Text('Tu dinero, claro y a la mano', style: TextStyle(color: Colors.white70, fontSize: 13)),
-            const SizedBox(height: 40),
-            const SizedBox(
+            const SizedBox(height: 48),
+            SizedBox(
               width: 24,
               height: 24,
-              child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white),
+              child: CircularProgressIndicator(strokeWidth: 2.4, color: AppColors.balanceGradient.colors.first),
             ),
           ],
         ),

@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:bolsillohn/components/utils/colores.dart';
 
-// La tarjeta con degradado 
+// La tarjeta con degradado
 class TarjetaDestacada extends StatelessWidget {
-  const TarjetaDestacada({super.key, required this.child, this.margenSuperior = 10});
+  const TarjetaDestacada({
+    super.key,
+    required this.child,
+    this.margenSuperior = 10,
+  });
 
   final Widget child;
   final double margenSuperior;
@@ -18,7 +22,11 @@ class TarjetaDestacada extends StatelessWidget {
         gradient: AppColors.balanceGradient,
         borderRadius: BorderRadius.circular(26),
         boxShadow: [
-          BoxShadow(color: AppColors.primary.withValues(alpha: .35), blurRadius: 30, offset: const Offset(0, 16)),
+          BoxShadow(
+            color: AppColors.primary.withValues(alpha: .35),
+            blurRadius: 30,
+            offset: const Offset(0, 16),
+          ),
         ],
       ),
       child: child,
@@ -36,6 +44,7 @@ class TarjetaMontoDestacado extends StatelessWidget {
     required this.valor,
     this.colorValor,
     this.tamanoValor = 32,
+    this.esquina,
   });
 
   final String etiqueta;
@@ -43,23 +52,47 @@ class TarjetaMontoDestacado extends StatelessWidget {
   final Color? colorValor;
   final double tamanoValor;
 
+  // Elemento grande en la esquina superior derecha de la tarjeta,
+  // independiente del alto de la etiqueta (ej. el icono de la cuenta).
+  final Widget? esquina;
+
   @override
   Widget build(BuildContext context) {
     return TarjetaDestacada(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          Text(etiqueta, style: const TextStyle(color: Colors.white70, fontSize: 12.5)),
-          const SizedBox(height: 8),
-          Text(
-            valor,
-            style: TextStyle(
-              color: colorValor ?? Colors.white,
-              fontSize: tamanoValor,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.6,
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      etiqueta,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ),
+                  if (esquina != null) const SizedBox(width: 44),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                valor,
+                style: TextStyle(
+                  color: colorValor ?? Colors.white,
+                  fontSize: tamanoValor,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.6,
+                ),
+              ),
+            ],
           ),
+          if (esquina != null) Positioned(top: -6, right: 0, child: esquina!),
         ],
       ),
     );

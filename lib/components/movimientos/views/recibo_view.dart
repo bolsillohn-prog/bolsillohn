@@ -8,11 +8,8 @@ import 'package:bolsillohn/components/shared/widgets/section_title.dart';
 import 'package:bolsillohn/components/utils/constantes.dart';
 
 // La foto del recibo no tiene URL publica: se descarga con el token de
-// sesion (GET /transactions/{id}/receipt/). El backend no siempre marca en
-// el JSON del movimiento si tiene recibo o no, asi que en vez de confiar en
-// un campo (receipt/has_receipt) esta pieza intenta descargarla directo: si
-// el servidor responde con la imagen, se muestra; si no (404 u otro error),
-// no se dibuja nada.
+// sesion (GET /transactions/{id}/receipt/). Si el servidor no responde con
+// una imagen (404 u otro error), no se dibuja nada.
 Future<Uint8List?> _descargarRecibo(String transaccionId) async {
   try {
     final token = Get.find<SessionController>().accessToken.value;
@@ -23,9 +20,7 @@ Future<Uint8List?> _descargarRecibo(String transaccionId) async {
     if (respuesta.statusCode == 200 && respuesta.bodyBytes.isNotEmpty) {
       return respuesta.bodyBytes;
     }
-  } catch (_) {
-    // Sin recibo o sin conexion: se trata igual, no se muestra la seccion.
-  }
+  } catch (_) {}
   return null;
 }
 
@@ -97,9 +92,7 @@ class ReciboPantallaCompleta extends StatelessWidget {
         foregroundColor: Colors.white,
         title: const Text('Recibo'),
       ),
-      body: Center(
-        child: InteractiveViewer(child: Image.memory(bytes)),
-      ),
+      body: Center(child: InteractiveViewer(child: Image.memory(bytes))),
     );
   }
 }

@@ -18,6 +18,12 @@ class Formatters {
     return decimals ? _money.format(value) : _moneyRound.format(value);
   }
 
+  static final NumberFormat _montoEditable = NumberFormat('#,##0.00', 'en_US');
+
+  // Monto sin símbolo de moneda pero con separador de miles, para precargar
+  // un campo editable (el usuario ya ve "1,234.00" en vez de "1234.00").
+  static String montoEditable(num value) => _montoEditable.format(value);
+
   static const List<String> _months = [
     'ene', 'feb', 'mar', 'abr', 'may', 'jun',
     'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
@@ -50,6 +56,16 @@ class Formatters {
   static String dateMedium(DateTime date) {
     final weekday = _weekdaysAbrev[date.weekday - 1];
     return '$weekday, ${date.day} ${_months[date.month - 1]} ${date.year}';
+  }
+
+  // "hace 5 min", "hace 3 h", "hace 2 d" para listas cortas como notificaciones.
+  static String tiempoRelativo(DateTime date) {
+    final diferencia = DateTime.now().difference(date);
+    if (diferencia.inMinutes < 1) return 'ahora';
+    if (diferencia.inMinutes < 60) return 'hace ${diferencia.inMinutes} min';
+    if (diferencia.inHours < 24) return 'hace ${diferencia.inHours} h';
+    if (diferencia.inDays < 7) return 'hace ${diferencia.inDays} d';
+    return dateShort(date);
   }
 
   static String monthLabel(DateTime date) {

@@ -12,7 +12,7 @@ enum _Metodo { get_, post, patch, delete }
 
 // Cliente HTTP unico para toda la app: agrega el host, el token de sesion,
 // decodifica el sobre de error del backend y renueva el access token una
-// vez si una peticion responde 401 (ver seccion 4 del manual).
+// vez si una peticion responde 401.
 class ApiClient {
   final SessionController _session = Get.find<SessionController>();
 
@@ -159,7 +159,9 @@ class ApiClient {
     }
 
     return ApiResult.fail(
-      ApiError.unknown('El servidor respondió con un error (${response.statusCode}).'),
+      ApiError.unknown(
+        'El servidor respondió con un error (${response.statusCode}).',
+      ),
       statusCode: response.statusCode,
     );
   }
